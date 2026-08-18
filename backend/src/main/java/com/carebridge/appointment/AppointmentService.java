@@ -270,6 +270,141 @@ public class AppointmentService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
+    public ClinicOperationalSummaryResponse getClinicOperationalSummary(User currentUser, UUID clinicId) {
+        if (!tenantSecurityService.hasClinicAccess(clinicId)) {
+            throw new SecurityException("Access Denied: You are not authorized to view operational summary for this clinic");
+        }
+        Clinic clinic = clinicRepository.findById(clinicId)
+                .orElseThrow(() -> new IllegalArgumentException("Clinic not found"));
+
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
+        LocalDate today = LocalDate.now(zone);
+        OffsetDateTime startOfDay = today.atStartOfDay(zone).toOffsetDateTime();
+        OffsetDateTime endOfDay = startOfDay.plusDays(1).minusNanos(1);
+
+        List<Appointment> todayApts = appointmentRepository.findByClinicAndScheduledStartBetweenOrderByScheduledStartAsc(clinic, startOfDay, endOfDay);
+
+        long total = todayApts.size();
+        long waiting = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.CHECKED_IN || a.getStatus() == AppointmentStatus.IN_QUEUE).count();
+        long inProgress = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.IN_PROGRESS).count();
+        long completed = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.COMPLETED).count();
+        long cancelled = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.CANCELLED).count();
+        long noShow = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.NO_SHOW).count();
+
+        List<Appointment> followUpApts = appointmentRepository.findByClinicAndFollowUpRequiredTrueOrderByFollowUpDueDateAsc(clinic);
+        long pending = 0;
+        long dueSoon = 0;
+        long overdue = 0;
+        for (Appointment apt : followUpApts) {
+            FollowUpStatus status = deriveFollowUpStatus(apt);
+            if (status == FollowUpStatus.PENDING) {
+                pending++;
+                if (apt.getFollowUpDueDate() != null && apt.getFollowUpDueDate().isBefore(today.plusDays(8))) {
+                    dueSoon++;
+                }
+            } else if (status == FollowUpStatus.DUE) {
+                dueSoon++;
+            } else if (status == FollowUpStatus.OVERDUE) {
+                overdue++;
+            }
+        }
+
+        long attendanceAttention = 0;
+        for (Appointment apt : todayApts) {
+            if (apt.getStatus() != AppointmentStatus.COMPLETED && apt.getStatus() != AppointmentStatus.CANCELLED) {
+                try {
+                    AttendancePredictionResponse pred = getAttendancePrediction(currentUser, apt.getId());
+                    if ("HIGH".equalsIgnoreCase(pred.getRiskLevel()) || "MEDIUM".equalsIgnoreCase(pred.getRiskLevel())) {
+                        attendanceAttention++;
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+
+        return ClinicOperationalSummaryResponse.builder()
+                .date(today.toString())
+                .totalAppointments(total)
+                .waiting(waiting)
+                .inProgress(inProgress)
+                .completed(completed)
+                .cancelled(cancelled)
+                .noShow(noShow)
+                .pendingFollowUpsCount(pending)
+                .dueSoonFollowUpsCount(dueSoon)
+                .overdueFollowUpsCount(overdue)
+                .attendanceAttentionCount(attendanceAttention)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProviderActivityResponse> getClinicProviderActivity(User currentUser, UUID clinicId) {
+        if (!tenantSecurityService.hasClinicAccess(clinicId)) {
+            throw new SecurityException("Access Denied: You are not authorized to view provider activity for this clinic");
+        }
+        Clinic clinic = clinicRepository.findById(clinicId)
+                .orElseThrow(() -> new IllegalArgumentException("Clinic not found"));
+
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
+        OffsetDateTime startOfDay = LocalDate.now(zone).atStartOfDay(zone).toOffsetDateTime();
+        OffsetDateTime endOfDay = startOfDay.plusDays(1).minusNanos(1);
+
+        List<com.carebridge.clinic.ClinicMember> members = clinicMemberRepository.findByClinicIdAndStatus(clinicId, ClinicMemberStatus.ACTIVE);
+        List<ProviderActivityResponse> activities = new ArrayList<>();
+
+        for (com.carebridge.clinic.ClinicMember member : members) {
+            User user = member.getUser();
+            if (user.getRole() == UserRole.PROVIDER) {
+                List<Appointment> provApts = appointmentRepository.findByProviderAndScheduledStartBetweenOrderByScheduledStartAsc(user, startOfDay, endOfDay);
+                long total = provApts.size();
+                long completed = provApts.stream().filter(a -> a.getStatus() == AppointmentStatus.COMPLETED).count();
+                long waiting = provApts.stream().filter(a -> a.getStatus() == AppointmentStatus.CHECKED_IN || a.getStatus() == AppointmentStatus.IN_QUEUE).count();
+                long inProgress = provApts.stream().filter(a -> a.getStatus() == AppointmentStatus.IN_PROGRESS).count();
+
+                activities.add(ProviderActivityResponse.builder()
+                        .providerUserId(user.getId())
+                        .providerName(user.getEmail() != null ? user.getEmail().split("@")[0] : "Provider")
+                        .providerEmail(user.getEmail())
+                        .todayAppointments(total)
+                        .completed(completed)
+                        .waiting(waiting)
+                        .inProgress(inProgress)
+                        .build());
+            }
+        }
+        return activities;
+    }
+
+    @Transactional(readOnly = true)
+    public ClinicOperationalSummaryResponse getProviderTodaySummary(User provider, UUID clinicId) {
+        if (!tenantSecurityService.hasClinicAccess(clinicId)) {
+            throw new SecurityException("Access Denied: You do not have access to this clinic");
+        }
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
+        LocalDate today = LocalDate.now(zone);
+        OffsetDateTime startOfDay = today.atStartOfDay(zone).toOffsetDateTime();
+        OffsetDateTime endOfDay = startOfDay.plusDays(1).minusNanos(1);
+
+        List<Appointment> todayApts = appointmentRepository.findByProviderAndScheduledStartBetweenOrderByScheduledStartAsc(provider, startOfDay, endOfDay);
+
+        long total = todayApts.size();
+        long waiting = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.CHECKED_IN || a.getStatus() == AppointmentStatus.IN_QUEUE).count();
+        long inProgress = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.IN_PROGRESS).count();
+        long completed = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.COMPLETED).count();
+        long cancelled = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.CANCELLED).count();
+        long noShow = todayApts.stream().filter(a -> a.getStatus() == AppointmentStatus.NO_SHOW).count();
+
+        return ClinicOperationalSummaryResponse.builder()
+                .date(today.toString())
+                .totalAppointments(total)
+                .waiting(waiting)
+                .inProgress(inProgress)
+                .completed(completed)
+                .cancelled(cancelled)
+                .noShow(noShow)
+                .build();
+    }
+
     @Transactional
     public AppointmentResponse updateAppointmentStatus(User currentUser, UUID appointmentId, UpdateAppointmentStatusRequest req) {
         Appointment apt = appointmentRepository.findById(appointmentId)

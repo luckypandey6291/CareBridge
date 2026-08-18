@@ -2,13 +2,18 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { fetchWithAuth } from '../api/client';
 import { Link } from 'react-router-dom';
-import { Building2, Shield, Lock, Layers, AlertCircle, Clock } from 'lucide-react';
+import { 
+  Building2, Shield, Lock, Layers, AlertCircle, Clock, 
+  UserCheck, Activity, AlertTriangle, ChevronRight, CheckCircle2 
+} from 'lucide-react';
 
 export default function AdminDashboard() {
   const { appUser, getIdToken } = useAuth();
-  const [metrics, setMetrics] = useState(null);
+  const [operationalSummary, setOperationalSummary] = useState(null);
+  const [providerActivities, setProviderActivities] = useState([]);
   const [followUpSummary, setFollowUpSummary] = useState(null);
-  const [loadingMetrics, setLoadingMetrics] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -21,36 +26,41 @@ export default function AdminDashboard() {
   const capitalizedName = userName.charAt(0).toUpperCase() + userName.slice(1);
   const activeClinic = appUser?.memberships?.[0];
 
-  const loadData = useCallback(async () => {
+  const loadAdminData = useCallback(async () => {
     if (!activeClinic) return;
-    setLoadingMetrics(true);
+    setLoading(true);
+    setError(null);
     try {
       const token = await getIdToken();
-      const [mRes, fuRes] = await Promise.all([
-        fetchWithAuth(`/appointments/clinic/${activeClinic.clinicId}/metrics`, { method: 'GET' }, token),
+      const [sumRes, actRes, fuRes] = await Promise.all([
+        fetchWithAuth(`/appointments/clinic/${activeClinic.clinicId}/operational-summary`, { method: 'GET' }, token),
+        fetchWithAuth(`/appointments/clinic/${activeClinic.clinicId}/provider-activity`, { method: 'GET' }, token),
         fetchWithAuth(`/appointments/clinic/${activeClinic.clinicId}/follow-up-summary`, { method: 'GET' }, token)
       ]);
-      if (mRes.ok) setMetrics(await mRes.json());
+
+      if (sumRes.ok) setOperationalSummary(await sumRes.json());
+      if (actRes.ok) setProviderActivities(await actRes.json());
       if (fuRes.ok) setFollowUpSummary(await fuRes.json());
     } catch (e) {
       console.error('Error loading clinic admin metrics:', e);
+      setError('Unable to load clinic operational summary. Try refreshing.');
     } finally {
-      setLoadingMetrics(false);
+      setLoading(false);
     }
   }, [activeClinic, getIdToken]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadAdminData();
+  }, [loadAdminData]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 sm:p-6 lg:p-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* Header */}
         <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-semibold text-teal-700 uppercase tracking-wider">Clinic Administration</span>
+            <span className="text-xs font-semibold text-teal-700 uppercase tracking-wider">Clinic Operational Management</span>
             <h1 className="text-2xl font-bold text-slate-900 mt-0.5">
               {getGreeting()}, <span className="text-teal-700">{capitalizedName}</span>
             </h1>
@@ -63,33 +73,44 @@ export default function AdminDashboard() {
             to="/clinicflow"
             className="btn-primary font-bold shadow-sm"
           >
-            <span>Master Appointments &rarr;</span>
+            <span>Master Appointments Workspace &rarr;</span>
           </Link>
         </div>
 
-        {/* METRICS GRID */}
+        {/* Error Alert */}
+        {error && (
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{error}</span>
+            </div>
+            <button onClick={() => setError(null)} className="font-bold text-rose-600">✕</button>
+          </div>
+        )}
+
+        {/* 1. CLINIC OPERATIONAL SNAPSHOT (4 Primary Metrics) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium">Total Appointments</span>
-            <div className="text-2xl font-bold text-slate-900 mt-1">{metrics?.totalAppointments || 0}</div>
-            <span className="text-[11px] text-slate-500">Clinic total</span>
+            <span className="text-xs text-slate-500 font-medium block">Today's Appointments</span>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{operationalSummary?.totalAppointments ?? 0}</div>
+            <span className="text-[11px] text-slate-500">Scheduled today</span>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-sky-700 font-medium">Scheduled</span>
-            <div className="text-2xl font-bold text-sky-700 mt-1">{metrics?.scheduledCount || 0}</div>
-            <span className="text-[11px] text-slate-500">Upcoming visits</span>
+            <span className="text-xs text-teal-700 font-medium block">Waiting</span>
+            <div className="text-2xl font-bold text-teal-700 mt-1">{operationalSummary?.waiting ?? 0}</div>
+            <span className="text-[11px] text-slate-500">In waiting room</span>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-teal-700 font-medium">Checked In / Queue</span>
-            <div className="text-2xl font-bold text-teal-700 mt-1">{(metrics?.checkedInCount || 0) + (metrics?.inQueueCount || 0)}</div>
-            <span className="text-[11px] text-slate-500">Waiting in queue</span>
+            <span className="text-xs text-amber-700 font-medium block">In Progress</span>
+            <div className="text-2xl font-bold text-amber-700 mt-1">{operationalSummary?.inProgress ?? 0}</div>
+            <span className="text-[11px] text-slate-500">Active consultations</span>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-emerald-700 font-medium">Completed</span>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">{metrics?.completedCount || 0}</div>
+            <span className="text-xs text-emerald-700 font-medium block">Completed</span>
+            <div className="text-2xl font-bold text-emerald-700 mt-1">{operationalSummary?.completed ?? 0}</div>
             <span className="text-[11px] text-slate-500">Visits completed</span>
           </div>
         </div>
@@ -100,7 +121,54 @@ export default function AdminDashboard() {
           {/* Main Column */}
           <div className="lg:col-span-2 space-y-6">
             
-            {/* FOLLOW-UP OPERATIONAL OVERVIEW WIDGET */}
+            {/* PROVIDER ACTIVITY OVERVIEW */}
+            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                  <UserCheck className="w-4 h-4 text-teal-600" />
+                  <span>Provider Daily Activity ({providerActivities.length})</span>
+                </h3>
+                <span className="text-[11px] text-slate-500 font-medium">Real-time daily workload</span>
+              </div>
+
+              {loading ? (
+                <div className="text-xs text-slate-400 py-6 text-center">Loading provider activity...</div>
+              ) : providerActivities.length === 0 ? (
+                <div className="p-4 rounded-lg bg-slate-50 text-center text-xs text-slate-500">
+                  No active providers registered in clinic.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-50 text-slate-900 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
+                      <tr>
+                        <th className="px-4 py-3">Doctor / Provider</th>
+                        <th className="px-4 py-3 text-center">Today's Visits</th>
+                        <th className="px-4 py-3 text-center">Waiting</th>
+                        <th className="px-4 py-3 text-center">In Progress</th>
+                        <th className="px-4 py-3 text-center">Completed</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {providerActivities.map((prov) => (
+                        <tr key={prov.providerUserId} className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-3 font-bold text-slate-900">
+                            Dr. {prov.providerName}
+                            <span className="block text-[11px] font-normal text-slate-500">{prov.providerEmail}</span>
+                          </td>
+                          <td className="px-4 py-3 text-center font-semibold text-slate-900">{prov.todayAppointments}</td>
+                          <td className="px-4 py-3 text-center font-bold text-teal-700">{prov.waiting}</td>
+                          <td className="px-4 py-3 text-center font-bold text-amber-700">{prov.inProgress}</td>
+                          <td className="px-4 py-3 text-center font-bold text-emerald-700">{prov.completed}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* FOLLOW-UP OVERVIEW WIDGET */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
@@ -113,41 +181,25 @@ export default function AdminDashboard() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="text-lg font-bold text-slate-900">{followUpSummary?.pendingCount || 0}</div>
+                <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-xl font-bold text-slate-900">{followUpSummary?.pendingCount || 0}</div>
                   <div className="text-[11px] text-slate-500 font-medium">Pending</div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200">
-                  <div className="text-lg font-bold text-amber-900">{followUpSummary?.dueSoonCount || 0}</div>
+                <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200">
+                  <div className="text-xl font-bold text-amber-900">{followUpSummary?.dueSoonCount || 0}</div>
                   <div className="text-[11px] text-amber-800 font-medium">Due Soon (7 Days)</div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200">
-                  <div className="text-lg font-bold text-rose-900">{(followUpSummary?.dueCount || 0) + (followUpSummary?.overdueCount || 0)}</div>
+                <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200">
+                  <div className="text-xl font-bold text-rose-900">{(followUpSummary?.dueCount || 0) + (followUpSummary?.overdueCount || 0)}</div>
                   <div className="text-[11px] text-rose-800 font-medium">Due / Overdue</div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-teal-50 border border-teal-200">
-                  <div className="text-lg font-bold text-teal-900">{followUpSummary?.scheduledCount || 0}</div>
+                <div className="p-3.5 rounded-lg bg-teal-50 border border-teal-200">
+                  <div className="text-xl font-bold text-teal-900">{followUpSummary?.scheduledCount || 0}</div>
                   <div className="text-[11px] text-teal-800 font-medium">Scheduled</div>
                 </div>
-              </div>
-            </div>
-
-            {/* Clinic Shortcuts */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2 border-b border-slate-100 pb-3">
-                <Layers className="w-4 h-4 text-teal-600" />
-                <span>Clinic Management Shortcuts</span>
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Access master appointments, clinic staff management, waiting room queues, and operational metrics.
-              </p>
-              <div className="pt-2 flex items-center space-x-3">
-                <Link to="/clinicflow" className="btn-primary">
-                  <span>Open Master ClinicFlow Workspace</span>
-                </Link>
               </div>
             </div>
 
@@ -155,6 +207,28 @@ export default function AdminDashboard() {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            
+            {/* ATTENDANCE OVERVIEW */}
+            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4 text-xs">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2 border-b border-slate-100 pb-3">
+                <Activity className="w-4 h-4 text-teal-600" />
+                <span>Attendance Operational Risk</span>
+              </h3>
+
+              <div className="p-3.5 rounded-lg bg-teal-50/60 border border-teal-200 flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-teal-900 block">Attendance Attention Count</span>
+                  <span className="text-[11px] text-teal-700">Today's high/medium risk visits</span>
+                </div>
+                <div className="text-2xl font-bold text-teal-800">{operationalSummary?.attendanceAttentionCount ?? 0}</div>
+              </div>
+
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Derived from Attendance Intelligence historical patient analysis.
+              </p>
+            </div>
+
+            {/* Admin Identity */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-3 text-xs">
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2 border-b border-slate-100 pb-2">
                 <Shield className="w-4 h-4 text-teal-600" />
@@ -173,6 +247,7 @@ export default function AdminDashboard() {
                 <span className="font-medium text-slate-800">{activeClinic?.clinicName}</span>
               </div>
             </div>
+
           </div>
 
         </div>

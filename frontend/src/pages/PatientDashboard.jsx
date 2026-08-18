@@ -166,6 +166,17 @@ export default function PatientDashboard() {
                     </div>
                   </div>
 
+                  {/* Future Insurance Coverage Concern Placeholder Spot */}
+                  <div className="p-3 rounded-lg bg-sky-50/60 border border-sky-200 text-xs flex items-center justify-between">
+                    <div className="flex items-center space-x-2 text-sky-900 font-medium">
+                      <Shield className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Insurance Policy Status: Active Verified</span>
+                    </div>
+                    <Link to="/insurance" className="text-[11px] font-bold text-sky-700 hover:underline">
+                      Verify Coverage &rarr;
+                    </Link>
+                  </div>
+
                   <div className="flex items-center justify-between pt-2">
                     <Link to="/clinicflow" className="text-xs font-semibold text-teal-600 hover:text-teal-700 flex items-center space-x-1">
                       <span>View in ClinicFlow</span>

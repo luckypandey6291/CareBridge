@@ -101,6 +101,30 @@ public class AppointmentController {
         return ResponseEntity.ok(metrics);
     }
 
+    @GetMapping("/clinic/{clinicId}/operational-summary")
+    public ResponseEntity<ClinicOperationalSummaryResponse> getClinicOperationalSummary(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("clinicId") UUID clinicId) {
+        ClinicOperationalSummaryResponse res = appointmentService.getClinicOperationalSummary(principal.getUser(), clinicId);
+        return ResponseEntity.ok(res);
+    }
+
+    @GetMapping("/clinic/{clinicId}/provider-activity")
+    public ResponseEntity<List<ProviderActivityResponse>> getClinicProviderActivity(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("clinicId") UUID clinicId) {
+        List<ProviderActivityResponse> res = appointmentService.getClinicProviderActivity(principal.getUser(), clinicId);
+        return ResponseEntity.ok(res);
+    }
+
+    @GetMapping("/provider/today-summary")
+    public ResponseEntity<ClinicOperationalSummaryResponse> getProviderTodaySummary(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(name = "clinicId") UUID clinicId) {
+        ClinicOperationalSummaryResponse res = appointmentService.getProviderTodaySummary(principal.getUser(), clinicId);
+        return ResponseEntity.ok(res);
+    }
+
     // Follow-up Attention Endpoint for Provider & Admin
     @GetMapping("/clinic/{clinicId}/follow-ups")
     public ResponseEntity<List<FollowUpItemResponse>> getClinicFollowUps(

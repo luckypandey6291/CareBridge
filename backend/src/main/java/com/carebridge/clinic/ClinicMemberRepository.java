@@ -14,6 +14,8 @@ public interface ClinicMemberRepository extends JpaRepository<ClinicMember, UUID
 
     List<ClinicMember> findByClinicId(UUID clinicId);
 
+    List<ClinicMember> findByClinicIdAndStatus(UUID clinicId, ClinicMemberStatus status);
+
     Optional<ClinicMember> findByClinicIdAndUserId(UUID clinicId, UUID userId);
 
     boolean existsByClinicIdAndUserIdAndStatus(UUID clinicId, UUID userId, ClinicMemberStatus status);
