@@ -1,0 +1,60 @@
+# Environment and Credentials
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.crt
+*.jks
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+firebase-adminsdk*.json
+
+# Storage and Local Uploads
+uploads/
+backend/uploads/
+ai_service/uploads/
+*.pdf
+
+# Java / Maven Artifacts
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+
+# Node / Frontend Build & Dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.svelte-kit/
+.eslintcache
+*.log
+
+# Python / AI Service Virtual Environments & Cache
+venv/
+ai_service/venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.nox/
+.ruff_cache/
+
+# IDE and OS Files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+ejournal*.
+
+# System / Tool artifacts
+.gemini/

@@ -1,0 +1,12 @@
+# Environment & Credentials
+.env
+.env.local
+firebase-service-account*.json
+*.pem
+*.key
+
+# Maven build outputs
+target/
+*.class
+*.jar
+*.war
