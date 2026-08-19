@@ -175,7 +175,7 @@ export default function NotificationCenter() {
           <div className="p-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
             <div className="flex items-center space-x-2">
               <Bell className="w-4 h-4 text-teal-600" />
-              <h3 className="text-xs font-bold text-slate-900">Notifications</h3>
+              <h3 className="text-sm font-bold text-slate-900">Notifications</h3>
               {unreadCount > 0 && (
                 <span className="px-2 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-800 rounded-full">
                   {unreadCount} unread

@@ -264,7 +264,7 @@ export default function AppointmentsPage() {
             <h1 className="text-xl font-bold text-slate-900 flex items-center space-x-2">
               <span>ClinicFlow Workspace</span>
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-sm text-slate-500 mt-0.5">
               Appointment Schedule, Live Queue & Patient Visit Management
             </p>
           </div>
@@ -355,7 +355,7 @@ export default function AppointmentsPage() {
             {/* Live Queue Section */}
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                   <Clock className="w-4 h-4 text-teal-600" />
                   <span>Waiting Room Queue ({queueItems.length})</span>
                 </h2>
@@ -414,7 +414,7 @@ export default function AppointmentsPage() {
             {/* Today's Schedule */}
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                   <Calendar className="w-4 h-4 text-sky-600" />
                   <span>Today's Schedule ({activeAppointments.length})</span>
                 </h2>
@@ -465,7 +465,7 @@ export default function AppointmentsPage() {
         {appUser?.role === 'PATIENT' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                 <Calendar className="w-4 h-4 text-teal-600" />
                 <span>Your Active Appointments ({activeAppointments.length})</span>
               </h2>
@@ -529,7 +529,7 @@ export default function AppointmentsPage() {
         {appUser?.role === 'CLINIC_ADMIN' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                 <Building2 className="w-4 h-4 text-teal-600" />
                 <span>Clinic Master Appointments List</span>
               </h2>

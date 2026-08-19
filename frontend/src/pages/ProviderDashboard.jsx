@@ -126,29 +126,31 @@ export default function ProviderDashboard() {
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* Header */}
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <span className="text-xs font-semibold text-teal-700 uppercase tracking-wider">Clinical Operational Workspace</span>
-            <h1 className="text-2xl font-bold text-slate-900 mt-0.5">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <span className="px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold uppercase tracking-wider inline-block">
+              Clinical Operational Workspace
+            </span>
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               {getGreeting()}, <span className="text-teal-700">Dr. {capitalizedName}</span>
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-sm text-slate-600">
               Active Clinic: <span className="font-semibold text-slate-800">{activeClinic?.clinicName || 'CareBridge Central Clinic'}</span>
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-3">
             {nextWaitingPatient && (
               <button
                 onClick={() => handleStartVisit(nextWaitingPatient.appointmentId)}
                 disabled={actionLoading}
-                className="btn-primary font-bold shadow-sm bg-teal-600 hover:bg-teal-700 text-white"
+                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md shadow-teal-600/20 hover:shadow-lg transition-all flex items-center space-x-2"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>Start Next Visit (#{nextWaitingPatient.queuePosition})</span>
               </button>
             )}
-            <Link to="/clinicflow" className="btn-secondary">
+            <Link to="/clinicflow" className="btn-secondary py-3 text-sm">
               <span>ClinicFlow Workspace &rarr;</span>
             </Link>
           </div>
@@ -156,7 +158,7 @@ export default function ProviderDashboard() {
 
         {/* Error State */}
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>{error}</span>
@@ -167,41 +169,41 @@ export default function ProviderDashboard() {
 
         {/* 1. TODAY'S CLINIC — 4 PRIMARY OPERATIONAL METRICS */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium block">Today's Appointments</span>
-            <div className="text-2xl font-bold text-slate-900 mt-1">{todaySummary?.totalAppointments ?? todayApts.length}</div>
-            <span className="text-[11px] text-slate-500">Scheduled visits today</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Today's Visits</span>
+            <div className="text-3xl font-extrabold text-slate-900 mt-1">{todaySummary?.totalAppointments ?? todayApts.length}</div>
+            <span className="text-xs text-slate-500">Scheduled today</span>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-teal-700 font-medium block">Waiting</span>
-            <div className="text-2xl font-bold text-teal-700 mt-1">{todaySummary?.waiting ?? queueItems.length}</div>
-            <span className="text-[11px] text-slate-500">In waiting room</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-bold text-teal-700 uppercase tracking-wider block">Waiting</span>
+            <div className="text-3xl font-extrabold text-teal-700 mt-1">{todaySummary?.waiting ?? queueItems.length}</div>
+            <span className="text-xs text-slate-500">In waiting room</span>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-amber-700 font-medium block">In Progress</span>
-            <div className="text-2xl font-bold text-amber-700 mt-1">{todaySummary?.inProgress ?? todayApts.filter(a => a.status === 'IN_PROGRESS').length}</div>
-            <span className="text-[11px] text-slate-500">Active consultation</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block">In Progress</span>
+            <div className="text-3xl font-extrabold text-amber-700 mt-1">{todaySummary?.inProgress ?? todayApts.filter(a => a.status === 'IN_PROGRESS').length}</div>
+            <span className="text-xs text-slate-500">Active consultation</span>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-emerald-700 font-medium block">Completed</span>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">{todaySummary?.completed ?? todayApts.filter(a => a.status === 'COMPLETED').length}</div>
-            <span className="text-[11px] text-slate-500">Visits completed</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Completed</span>
+            <div className="text-3xl font-extrabold text-emerald-700 mt-1">{todaySummary?.completed ?? todayApts.filter(a => a.status === 'COMPLETED').length}</div>
+            <span className="text-xs text-slate-500">Visits completed</span>
           </div>
         </div>
 
         {/* Workspace Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Main Column */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-8">
             
             {/* CURRENT QUEUE */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                   <Clock className="w-4 h-4 text-teal-600" />
                   <span>Current Queue ({queueItems.length})</span>
                 </h3>
@@ -254,7 +256,7 @@ export default function ProviderDashboard() {
             {/* TODAY'S APPOINTMENT SCHEDULE */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                   <Calendar className="w-4 h-4 text-sky-600" />
                   <span>Today's Schedule ({todayApts.length})</span>
                 </h3>
@@ -308,7 +310,7 @@ export default function ProviderDashboard() {
             {/* FOLLOW-UP ATTENTION */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 text-amber-600" />
                   <span>Follow-up Attention</span>
                 </h3>
@@ -317,7 +319,7 @@ export default function ProviderDashboard() {
                 </span>
               </div>
 
-              <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+              <p className="text-sm text-slate-500 mb-4 leading-relaxed">
                 Provider-requested follow-ups sorted by operational priority.
               </p>
 

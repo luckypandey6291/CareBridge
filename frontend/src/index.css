@@ -7,22 +7,22 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased min-h-screen selection:bg-teal-500/20 selection:text-teal-900;
+    @apply bg-slate-50 text-slate-900 font-sans antialiased min-h-screen leading-relaxed selection:bg-teal-500/20 selection:text-teal-900;
   }
 }
 
 @layer utilities {
   .card-healthcare {
-    @apply bg-white border border-slate-200 shadow-sm rounded-xl p-5 sm:p-6 transition-all duration-300 hover:shadow-md hover:border-slate-300;
+    @apply bg-white border border-slate-200 shadow-sm rounded-xl p-6 sm:p-7 transition-all duration-300 hover:shadow-md hover:border-slate-300;
   }
   .btn-primary {
-    @apply bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg shadow-sm transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+    @apply bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm px-5 py-2.5 rounded-lg shadow-sm transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
   }
   .btn-secondary {
-    @apply bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium text-xs px-4 py-2.5 rounded-lg shadow-sm transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+    @apply bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm px-5 py-2.5 rounded-lg shadow-sm transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
   }
   .btn-danger {
-    @apply bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg shadow-sm transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+    @apply bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm px-5 py-2.5 rounded-lg shadow-sm transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
   }
   .badge-status {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border;

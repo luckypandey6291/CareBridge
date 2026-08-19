@@ -47,7 +47,7 @@ export default function Navbar() {
               }`}
             >
               <Info className="w-4 h-4 text-teal-600" />
-              <span>About Platform</span>
+              <span>About</span>
             </Link>
 
             {appUser ? (
@@ -111,7 +111,7 @@ export default function Navbar() {
                       }`}
                     >
                       <Shield className="w-4 h-4 text-sky-600" />
-                      <span>Insurance Intelligence</span>
+                      <span>Insurance</span>
                     </Link>
                   </>
                 )}
@@ -180,7 +180,7 @@ export default function Navbar() {
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-slate-700 font-medium hover:text-teal-600"
           >
-            About Platform
+            About
           </Link>
 
           {appUser ? (
@@ -220,7 +220,7 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block py-2 text-sky-700 font-medium"
                   >
-                    Insurance Intelligence
+                    Insurance
                   </Link>
                 </>
               )}

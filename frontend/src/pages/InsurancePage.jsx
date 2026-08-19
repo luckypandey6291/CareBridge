@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { fetchWithAuth } from '../api/client';
 import { Link } from 'react-router-dom';
+import CoverageConcernCard from '../components/CoverageConcernCard';
 import {
   Shield, Upload, FileText, AlertTriangle, CheckCircle, Clock, Trash2,
   Search, MessageSquare, RefreshCw, BookOpen, Heart, DollarSign,
-  AlertCircle, ClipboardList, Eye, X, ShieldCheck, Activity, Zap, HelpCircle
+  AlertCircle, ClipboardList, Eye, X, ShieldCheck, Activity, Zap, HelpCircle, Calendar
 } from 'lucide-react';
 
 const STATUS_CONFIG = {
@@ -256,13 +257,13 @@ export default function InsurancePage() {
     const isNotFound = !value || value === 'NOT FOUND IN DOCUMENT';
 
     return (
-      <div className="py-2.5 border-b border-slate-100 last:border-0">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2 text-xs font-semibold text-slate-700">
+      <div className="py-2.5 border-b border-slate-100 last:border-0 space-y-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <div className="flex items-center space-x-2 text-xs font-semibold text-slate-700 shrink-0">
             {icon}
             <span>{label}</span>
           </div>
-          <span className={`text-xs font-bold ${isNotFound ? 'text-slate-400 italic' : 'text-slate-900'}`}>
+          <span className={`text-xs font-medium leading-relaxed ${isNotFound ? 'text-slate-400 italic' : 'text-slate-900 font-semibold'}`}>
             {isNotFound ? 'Not Specified' : value}
           </span>
         </div>
@@ -309,7 +310,7 @@ export default function InsurancePage() {
           <div>
             <span className="text-xs font-semibold text-teal-700 uppercase tracking-wider">Document Intelligence</span>
             <h1 className="text-2xl font-bold text-slate-900 mt-0.5">Insurance Policy Workspace</h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-sm text-slate-600 mt-1">
               Upload your insurance policy to analyze coverage, exclusions, and citations with evidence verification.
             </p>
           </div>
@@ -347,7 +348,7 @@ export default function InsurancePage() {
           {/* Policy Document List */}
           <div className="lg:col-span-4 space-y-4">
             <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
+              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">
                 Uploaded Policies ({policies.length}/5)
               </h3>
 
@@ -388,19 +389,37 @@ export default function InsurancePage() {
                 </div>
               )}
             </div>
+
+            {/* UPCOMING APPOINTMENTS COVERAGE CHECK */}
+            {appointments.length > 0 && (
+              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5 border-b border-slate-100 pb-2">
+                  <Calendar className="w-4 h-4 text-teal-600" />
+                  <span>Upcoming Appointment Coverage</span>
+                </h3>
+                <div className="space-y-3">
+                  {appointments.slice(0, 3).map((apt) => (
+                    <div key={apt.id} className="space-y-1.5">
+                      <div className="text-xs font-bold text-slate-900">{apt.reason}</div>
+                      <CoverageConcernCard appointmentId={apt.id} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Policy Detail & Q&A Workspace */}
           <div className="lg:col-span-8 space-y-6">
             {!selectedPolicy ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-500 text-xs">
+              <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-600 text-sm">
                 Select or upload an insurance policy to view structured coverage analysis.
               </div>
             ) : selectedPolicy.processingStatus === 'PROCESSING' ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-600 text-xs space-y-3">
+              <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-600 text-sm space-y-3">
                 <RefreshCw className="w-8 h-8 text-teal-600 animate-spin mx-auto" />
                 <h3 className="text-sm font-bold text-slate-900">Analyzing Policy Document</h3>
-                <p className="text-slate-500">Extracting terms, coverage limits, exclusions, and waiting periods...</p>
+                <p className="text-sm text-slate-600">Extracting terms, coverage limits, exclusions, and waiting periods...</p>
               </div>
             ) : (
               <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
@@ -458,7 +477,7 @@ export default function InsurancePage() {
                         {/* Coverage */}
                         {analysis.coverage && (
                           <div className="space-y-2">
-                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
+                            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
                               <Heart className="w-4 h-4 text-teal-600" />
                               <span>Coverage Summary</span>
                             </h3>
@@ -473,7 +492,7 @@ export default function InsurancePage() {
                         {/* Financial */}
                         {analysis.financial && (
                           <div className="space-y-2 pt-4 border-t border-slate-100">
-                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
+                            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
                               <DollarSign className="w-4 h-4 text-sky-600" />
                               <span>Financial Limits & Co-Pay</span>
                             </h3>
@@ -498,7 +517,7 @@ export default function InsurancePage() {
                         onChange={(e) => setQuestionInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && askQuestion()}
                         placeholder="Ask a question about your policy terms..."
-                        className="flex-1 p-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-teal-600"
+                        className="flex-1 p-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
                         disabled={askingQuestion}
                       />
                       <button
@@ -526,8 +545,8 @@ export default function InsurancePage() {
                     {/* Question Answer Display */}
                     {questionAnswer && (
                       <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
-                        <div className="text-xs font-bold text-slate-900">Answer</div>
-                        <p className="text-xs text-slate-800 leading-relaxed whitespace-pre-wrap">
+                        <div className="text-sm font-bold text-slate-900">Answer</div>
+                        <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
                           {questionAnswer.answer?.answer || questionAnswer.answer}
                         </p>
 
@@ -555,7 +574,7 @@ export default function InsurancePage() {
                       <div className="py-8 text-center text-xs text-slate-500">No questions recorded yet.</div>
                     ) : (
                       questions.map((q, i) => (
-                        <div key={q.id || i} className="pt-3 first:pt-0 space-y-1 text-xs">
+                        <div key={q.id || i} className="pt-3 first:pt-0 space-y-1 text-sm">
                           <div className="font-bold text-slate-900">{q.question}</div>
                           <div className="text-slate-700 leading-relaxed">
                             {typeof q.answer === 'object' ? (q.answer?.answer || JSON.stringify(q.answer)) : q.answer}

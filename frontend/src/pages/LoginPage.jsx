@@ -92,10 +92,10 @@ export default function LoginPage() {
         <div className="flex justify-center">
           <CareBridgeLogo className="w-10 h-10" showText={false} />
         </div>
-        <h2 className="mt-3 text-center text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="mt-3 text-center text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           Sign in to CareBridge
         </h2>
-        <p className="mt-1 text-center text-xs text-slate-500 font-medium">
+        <p className="mt-1 text-center text-sm text-slate-500 font-medium">
           Healthcare Navigation & Clinic Operations Platform
         </p>
       </div>
@@ -149,7 +149,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-teal-600 transition-colors"
+                  className="block w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-teal-600 transition-colors"
                   placeholder="name@example.com"
                 />
               </div>
@@ -168,7 +168,7 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-teal-600 transition-colors"
+                  className="block w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-teal-600 transition-colors"
                   placeholder="••••••••"
                 />
               </div>
@@ -186,7 +186,7 @@ export default function LoginPage() {
           {/* Development Quick Login */}
           <div className="mt-6 pt-5 border-t border-slate-200">
             <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2.5 text-center">
-              Quick Demo Personas
+              Quick Access
             </span>
             <div className="grid grid-cols-1 gap-2">
               <button

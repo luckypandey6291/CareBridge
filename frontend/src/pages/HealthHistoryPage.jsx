@@ -88,7 +88,7 @@ export default function HealthHistoryPage() {
           <div>
             <span className="text-xs font-semibold text-teal-700 uppercase tracking-wider">Patient Health Portal</span>
             <h1 className="text-2xl font-bold text-slate-900 mt-0.5">My Health & Visit History</h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               View records of your completed clinic appointments and provider follow-up recommendations.
             </p>
           </div>

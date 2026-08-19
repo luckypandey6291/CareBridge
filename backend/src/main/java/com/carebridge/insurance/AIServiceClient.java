@@ -102,6 +102,34 @@ public class AIServiceClient {
         }
     }
 
+    public Map<String, Object> analyzeAppointmentCoverage(String documentId, Map<String, Object> appointmentContext) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("X-Internal-Secret", internalSecret);
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("document_id", documentId);
+            body.put("appointment_context", appointmentContext);
+
+            HttpEntity<Map<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    aiServiceUrl + "/coverage/analyze-appointment",
+                    HttpMethod.POST,
+                    requestEntity,
+                    new ParameterizedTypeReference<Map<String, Object>>() {}
+            );
+
+            return response.getBody();
+        } catch (Exception e) {
+            log.error("Failed to analyze appointment coverage for document {}", documentId, e);
+            Map<String, Object> errorMap = new HashMap<>();
+            errorMap.put("error", e.getMessage());
+            return errorMap;
+        }
+    }
+
     public Map<String, Object> predictAttendance(Map<String, Object> featurePayload) {
         try {
             HttpHeaders headers = new HttpHeaders();

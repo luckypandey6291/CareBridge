@@ -79,7 +79,7 @@ export default function AttendanceIntelligenceCard({ predictions = [], loading =
               <span>Attendance Insights</span>
             </h3>
             <p className="text-[11px] text-slate-500">
-              Probabilistic appointment attendance metrics for operational prioritization.
+              Today's appointment attendance overview.
             </p>
           </div>
         </div>

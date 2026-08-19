@@ -74,15 +74,18 @@ export default function AttendancePredictionModal({ appointment, prediction, onC
           }`}>
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
-                Attendance Risk Status
+                Attendance Insight
               </div>
               <div className="text-base font-bold tracking-tight">
-                {riskLevel === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT HISTORICAL DATA' : `${riskLevel} NO-SHOW LIKELIHOOD`}
+                {riskLevel === 'INSUFFICIENT_DATA' ? 'Insufficient historical data' : 
+                 riskLevel === 'HIGH' ? 'Higher no-show likelihood' :
+                 riskLevel === 'MEDIUM' ? 'Moderate no-show likelihood' :
+                 'Lower no-show likelihood'}
               </div>
               <p className="text-xs mt-0.5 text-slate-600">
-                {riskLevel === 'HIGH' ? 'May require reminder confirmation before scheduled visit' :
-                 riskLevel === 'MEDIUM' ? 'Moderate likelihood, monitor check-in status' :
-                 riskLevel === 'LOW' ? 'High historical attendance record' :
+                {riskLevel === 'HIGH' ? 'Previous attendance patterns suggest this appointment may require a reminder' :
+                 riskLevel === 'MEDIUM' ? 'Some historical indicators suggest monitoring check-in status' :
+                 riskLevel === 'LOW' ? 'Previous attendance history indicates consistent appointment attendance' :
                  'First appointment for this patient — no prior history available'}
               </p>
             </div>

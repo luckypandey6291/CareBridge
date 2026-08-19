@@ -58,20 +58,22 @@ export default function AdminDashboard() {
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* Header */}
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <span className="text-xs font-semibold text-teal-700 uppercase tracking-wider">Clinic Operational Management</span>
-            <h1 className="text-2xl font-bold text-slate-900 mt-0.5">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <span className="px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold uppercase tracking-wider inline-block">
+              Clinic Operational Management
+            </span>
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               {getGreeting()}, <span className="text-teal-700">{capitalizedName}</span>
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-sm text-slate-600">
               Managed Clinic: <span className="font-semibold text-slate-800">{activeClinic?.clinicName || 'CareBridge Central Clinic'}</span>
             </p>
           </div>
 
           <Link
             to="/clinicflow"
-            className="btn-primary font-bold shadow-sm"
+            className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md shadow-teal-600/20 hover:shadow-lg transition-all"
           >
             <span>Master Appointments Workspace &rarr;</span>
           </Link>
@@ -79,7 +81,7 @@ export default function AdminDashboard() {
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>{error}</span>
@@ -90,41 +92,41 @@ export default function AdminDashboard() {
 
         {/* 1. CLINIC OPERATIONAL SNAPSHOT (4 Primary Metrics) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium block">Today's Appointments</span>
-            <div className="text-2xl font-bold text-slate-900 mt-1">{operationalSummary?.totalAppointments ?? 0}</div>
-            <span className="text-[11px] text-slate-500">Scheduled today</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Today's Visits</span>
+            <div className="text-3xl font-extrabold text-slate-900 mt-1">{operationalSummary?.totalAppointments ?? 0}</div>
+            <span className="text-xs text-slate-500">Scheduled today</span>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-teal-700 font-medium block">Waiting</span>
-            <div className="text-2xl font-bold text-teal-700 mt-1">{operationalSummary?.waiting ?? 0}</div>
-            <span className="text-[11px] text-slate-500">In waiting room</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-bold text-teal-700 uppercase tracking-wider block">Waiting</span>
+            <div className="text-3xl font-extrabold text-teal-700 mt-1">{operationalSummary?.waiting ?? 0}</div>
+            <span className="text-xs text-slate-500">In waiting room</span>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-amber-700 font-medium block">In Progress</span>
-            <div className="text-2xl font-bold text-amber-700 mt-1">{operationalSummary?.inProgress ?? 0}</div>
-            <span className="text-[11px] text-slate-500">Active consultations</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block">In Progress</span>
+            <div className="text-3xl font-extrabold text-amber-700 mt-1">{operationalSummary?.inProgress ?? 0}</div>
+            <span className="text-xs text-slate-500">Active consultations</span>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <span className="text-xs text-emerald-700 font-medium block">Completed</span>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">{operationalSummary?.completed ?? 0}</div>
-            <span className="text-[11px] text-slate-500">Visits completed</span>
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+            <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Completed</span>
+            <div className="text-3xl font-extrabold text-emerald-700 mt-1">{operationalSummary?.completed ?? 0}</div>
+            <span className="text-xs text-slate-500">Visits completed</span>
           </div>
         </div>
 
         {/* Main Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Main Column */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-8">
             
             {/* PROVIDER ACTIVITY OVERVIEW */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                   <UserCheck className="w-4 h-4 text-teal-600" />
                   <span>Provider Daily Activity ({providerActivities.length})</span>
                 </h3>
@@ -171,7 +173,7 @@ export default function AdminDashboard() {
             {/* FOLLOW-UP OVERVIEW WIDGET */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 text-amber-600" />
                   <span>Follow-up Operational Overview</span>
                 </h3>
@@ -210,7 +212,7 @@ export default function AdminDashboard() {
             
             {/* ATTENDANCE OVERVIEW */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4 text-xs">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2 border-b border-slate-100 pb-3">
+              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2 border-b border-slate-100 pb-3">
                 <Activity className="w-4 h-4 text-teal-600" />
                 <span>Attendance Operational Risk</span>
               </h3>
@@ -223,14 +225,14 @@ export default function AdminDashboard() {
                 <div className="text-2xl font-bold text-teal-800">{operationalSummary?.attendanceAttentionCount ?? 0}</div>
               </div>
 
-              <p className="text-[11px] text-slate-500 leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed">
                 Derived from Attendance Intelligence historical patient analysis.
               </p>
             </div>
 
             {/* Admin Identity */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-3 text-xs">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2 border-b border-slate-100 pb-2">
+              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2 border-b border-slate-100 pb-2">
                 <Shield className="w-4 h-4 text-teal-600" />
                 <span>Admin Identity</span>
               </h3>

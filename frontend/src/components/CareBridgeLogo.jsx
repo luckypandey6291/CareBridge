@@ -20,7 +20,7 @@ export default function CareBridgeLogo({ className = "w-7 h-7", showText = true,
           <span className={`font-bold tracking-tight text-slate-900 leading-none ${textClassName}`}>
             Care<span className="text-teal-600 font-extrabold">Bridge</span>
           </span>
-          <span className="text-[10px] font-medium text-slate-500 tracking-normal mt-0.5">HEALTHCARE OPERATIONS</span>
+          <span className="text-[10px] font-medium text-slate-500 tracking-normal mt-0.5">HEALTHCARE PLATFORM</span>
         </div>
       )}
     </div>

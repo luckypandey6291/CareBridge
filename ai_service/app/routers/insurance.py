@@ -1,6 +1,6 @@
 import time
 from fastapi import APIRouter, Depends, HTTPException, Header, UploadFile, File, Form
-from typing import Optional
+from typing import Optional, Dict, Any
 from pydantic import BaseModel
 from app.config import settings
 from app.services.pdf_extractor import extract_pdf_content
@@ -22,6 +22,10 @@ class AskQuestionRequest(BaseModel):
     document_id: str
     question: str
     appointment_context: Optional[str] = None
+
+class CoverageAnalyzeRequest(BaseModel):
+    document_id: str
+    appointment_context: Dict[str, Any]
 
 @router.post("/process-document", dependencies=[Depends(verify_internal_auth)])
 async def process_document(document_id: str = Form(...), file: UploadFile = File(...)):
@@ -89,6 +93,27 @@ def ask_question(req: AskQuestionRequest):
         return response
     except Exception as e:
         return {"status": "error", "error": str(e)}
+
+@router.post("/coverage/analyze-appointment", dependencies=[Depends(verify_internal_auth)])
+def analyze_appointment_coverage(req: CoverageAnalyzeRequest):
+    try:
+        embedding_service = GeminiEmbeddingService()
+        vector_store = VectorStore()
+        rag = RAGService(embedding_service, vector_store, settings)
+        
+        response = rag.analyze_appointment_coverage(req.document_id, req.appointment_context)
+        return response
+    except Exception as e:
+        logger.error(f"Error analyzing appointment coverage for doc {req.document_id}: {e}")
+        return {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "confidence": "LOW",
+            "concern": "",
+            "reason": f"Coverage analysis error: {str(e)}",
+            "sources": [],
+            "warnings": [str(e)],
+            "disclaimer": "This is an AI interpretation of your uploaded policy document and does not constitute official insurance advice or guarantee of claim approval."
+        }
 
 @router.get("/documents/{document_id}/analysis", dependencies=[Depends(verify_internal_auth)])
 def get_analysis(document_id: str):

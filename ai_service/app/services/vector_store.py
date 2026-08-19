@@ -33,49 +33,47 @@ class VectorStore:
     def search_similar(self, document_id: str, query_embedding: list[float], top_k: int = 5) -> list[dict]:
         conn = self.get_connection()
         results = []
-        with conn:
-            with conn.cursor() as cur:
-                # CRITICAL: Always filter by document_id
-                cur.execute(
-                    "SELECT id, page_number, section_heading, chunk_text, embedding "
-                    "FROM policy_chunks WHERE document_id = %s",
-                    (document_id,)
-                )
-                rows = cur.fetchall()
-                
-                if not rows:
-                    conn.close()
-                    return []
+        try:
+            with conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT id, page_number, section_heading, chunk_text, embedding "
+                        "FROM policy_chunks WHERE document_id = %s",
+                        (document_id,)
+                    )
+                    rows = cur.fetchall()
+                    
+                    if not rows:
+                        return []
 
-                q_vec = np.array(query_embedding, dtype=np.float64)
-                q_norm = np.linalg.norm(q_vec)
-                
-                candidates = []
-                for row in rows:
-                    c_id, page_num, section, text, emb = row
-                    if emb:
-                        e_vec = np.array(emb, dtype=np.float64)
-                        e_norm = np.linalg.norm(e_vec)
-                        if q_norm > 0 and e_norm > 0:
-                            sim = float(np.dot(q_vec, e_vec) / (q_norm * e_norm))
+                    q_vec = np.array(query_embedding, dtype=np.float64)
+                    q_norm = np.linalg.norm(q_vec)
+                    
+                    candidates = []
+                    for row in rows:
+                        c_id, page_num, section, text, emb = row
+                        if emb:
+                            e_vec = np.array(emb, dtype=np.float64)
+                            e_norm = np.linalg.norm(e_vec)
+                            if q_norm > 0 and e_norm > 0:
+                                sim = float(np.dot(q_vec, e_vec) / (q_norm * e_norm))
+                            else:
+                                sim = 0.0
                         else:
                             sim = 0.0
-                    else:
-                        sim = 0.0
-                        
-                    candidates.append({
-                        'id': str(c_id),
-                        'page_number': page_num,
-                        'section_heading': section,
-                        'chunk_text': text,
-                        'similarity': sim
-                    })
+                            
+                        candidates.append({
+                            'id': str(c_id),
+                            'page_number': page_num,
+                            'section_heading': section,
+                            'chunk_text': text,
+                            'similarity': sim
+                        })
 
-                # Sort by similarity descending
-                candidates.sort(key=lambda x: x['similarity'], reverse=True)
-                results = candidates[:top_k]
-
-        conn.close()
+                    candidates.sort(key=lambda x: x['similarity'], reverse=True)
+                    results = candidates[:top_k]
+        finally:
+            conn.close()
         return results
 
     def delete_chunks(self, document_id: str):

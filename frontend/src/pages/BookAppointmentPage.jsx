@@ -210,7 +210,7 @@ export default function BookAppointmentPage() {
             <h1 className="text-2xl font-bold text-slate-900 mt-0.5">
               {parentAppointmentId ? 'Schedule Follow-up Appointment' : 'Book an Appointment'}
             </h1>
-            <p className="text-xs text-slate-500 mt-1">Select clinic, doctor, date, and time slot to confirm your appointment.</p>
+            <p className="text-sm text-slate-500 mt-1">Select clinic, doctor, date, and time slot to confirm your appointment.</p>
           </div>
         </div>
 
@@ -232,7 +232,7 @@ export default function BookAppointmentPage() {
           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center space-x-3 text-emerald-900">
             <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
-              <h3 className="text-xs font-bold">Appointment Confirmed!</h3>
+              <h3 className="text-sm font-bold">Appointment Confirmed!</h3>
               <p className="text-xs text-emerald-700">Your appointment has been scheduled successfully. Redirecting to your appointments...</p>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function BookAppointmentPage() {
               key={s.num}
               onClick={() => step > s.num && setStep(s.num)}
               disabled={s.num > step}
-              className={`p-3 rounded-lg border text-xs font-semibold transition-all flex flex-col items-center justify-center space-y-0.5
+              className={`p-3 rounded-lg border text-sm font-semibold transition-all flex flex-col items-center justify-center space-y-0.5
                 ${step === s.num
                   ? 'bg-teal-50 border-teal-600 text-teal-800 font-bold shadow-sm'
                   : step > s.num
@@ -301,7 +301,7 @@ export default function BookAppointmentPage() {
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-xs font-bold text-slate-900 truncate">{clinic.name}</h3>
+                      <h3 className="text-sm font-bold text-slate-900 truncate">{clinic.name}</h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">{clinic.address || 'Kolkata, West Bengal'}</p>
                       <span className="inline-block mt-2 px-2 py-0.5 rounded bg-slate-100 text-[10px] text-slate-600 font-medium border border-slate-200">
                         Active Health Partner
@@ -355,7 +355,7 @@ export default function BookAppointmentPage() {
                       <UserCheck className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-xs font-bold text-slate-900 truncate">{prov.name}</h3>
+                      <h3 className="text-sm font-bold text-slate-900 truncate">{prov.name}</h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">{prov.email}</p>
                       <span className="inline-block mt-2 px-2 py-0.5 rounded bg-sky-50 text-[10px] text-sky-700 font-medium border border-sky-200">
                         General Practitioner / Specialist
@@ -405,7 +405,7 @@ export default function BookAppointmentPage() {
                 min={todayStr}
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full sm:w-64 p-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:border-teal-600"
+                className="w-full sm:w-64 p-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm font-medium focus:outline-none focus:border-teal-600"
               />
             </div>
 
@@ -476,7 +476,7 @@ export default function BookAppointmentPage() {
                 placeholder="e.g. Annual Checkup, Consultation..."
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:border-teal-600"
+                className="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm font-medium focus:outline-none focus:border-teal-600"
               />
             </div>
 

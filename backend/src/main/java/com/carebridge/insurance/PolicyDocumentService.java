@@ -3,9 +3,11 @@ package com.carebridge.insurance;
 import com.carebridge.appointment.Appointment;
 import com.carebridge.appointment.AppointmentRepository;
 import com.carebridge.insurance.dto.AskQuestionRequest;
+import com.carebridge.insurance.dto.CoverageConcernResponse;
 import com.carebridge.insurance.dto.PolicyDocumentResponse;
 import com.carebridge.insurance.dto.PolicyQuestionResponse;
 import com.carebridge.user.User;
+import com.carebridge.user.UserRole;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ public class PolicyDocumentService {
 
     private final PolicyDocumentRepository policyDocumentRepository;
     private final PolicyQuestionRepository policyQuestionRepository;
+    private final AppointmentCoverageConcernRepository appointmentCoverageConcernRepository;
     private final FileStorageService fileStorageService;
     private final AIServiceClient aiServiceClient;
     private final ObjectMapper objectMapper;
@@ -70,10 +73,11 @@ public class PolicyDocumentService {
                 .id(documentId)
                 .ownerUserId(user.getId())
                 .originalFileName(file.getOriginalFilename())
-                .contentType(ALLOWED_CONTENT_TYPE)
+                .contentType(file.getContentType())
                 .fileSizeBytes(file.getSize())
                 .storagePath(storagePath)
                 .processingStatus(ProcessingStatus.UPLOADED)
+                .uploadedAt(OffsetDateTime.now())
                 .build();
 
         doc = policyDocumentRepository.save(doc);
@@ -138,33 +142,37 @@ public class PolicyDocumentService {
             if (json != null) {
                 return objectMapper.readValue(json, Map.class);
             }
-            return Collections.emptyMap();
         } catch (Exception e) {
-            return Collections.emptyMap(); // If table doesn't exist or no record
+            log.warn("No analysis found for policy {}", policyId);
         }
+        return Collections.emptyMap();
     }
 
     public PolicyQuestionResponse askQuestion(User user, UUID policyId, AskQuestionRequest request) {
-        verifyOwnership(user, policyId);
+        PolicyDocument doc = verifyOwnership(user, policyId);
+        
+        if (doc.getProcessingStatus() != ProcessingStatus.READY) {
+            throw new IllegalStateException("Policy document is not ready for Q&A. Current status: " + doc.getProcessingStatus());
+        }
 
         String appointmentContext = null;
         if (request.getAppointmentId() != null) {
-            Appointment appt = appointmentRepository.findById(request.getAppointmentId()).orElse(null);
-            if (appt != null) {
-                appointmentContext = "Appointment details: Reason='" + appt.getReason() + "', ScheduledStart=" + appt.getScheduledStart() + ", Status=" + appt.getStatus();
+            Appointment apt = appointmentRepository.findById(request.getAppointmentId()).orElse(null);
+            if (apt != null) {
+                appointmentContext = "Appointment Reason: " + apt.getReason() + " | Date: " + apt.getScheduledStart();
             }
         }
 
-        Map<String, Object> response = aiServiceClient.askQuestion(policyId.toString(), request.getQuestion(), appointmentContext);
+        Map<String, Object> aiResponse = aiServiceClient.askQuestion(policyId.toString(), request.getQuestion(), appointmentContext);
         
-        String answerJson = "{}";
+        String answerJson;
         try {
-            answerJson = objectMapper.writeValueAsString(response);
+            answerJson = objectMapper.writeValueAsString(aiResponse);
         } catch (JsonProcessingException e) {
-            log.error("Failed to parse AI response", e);
+            answerJson = "{\"answer\": \"Failed to process AI response.\"}";
         }
 
-        PolicyQuestion question = PolicyQuestion.builder()
+        PolicyQuestion questionEntity = PolicyQuestion.builder()
                 .documentId(policyId)
                 .userId(user.getId())
                 .question(request.getQuestion())
@@ -173,8 +181,8 @@ public class PolicyDocumentService {
                 .askedAt(OffsetDateTime.now())
                 .build();
 
-        question = policyQuestionRepository.save(question);
-        return PolicyQuestionResponse.fromEntity(question);
+        questionEntity = policyQuestionRepository.save(questionEntity);
+        return PolicyQuestionResponse.fromEntity(questionEntity);
     }
 
     public List<PolicyQuestionResponse> getQuestionHistory(User user, UUID policyId) {
@@ -184,20 +192,128 @@ public class PolicyDocumentService {
     }
 
     @Transactional
+    public CoverageConcernResponse getAppointmentCoverageConcern(User currentUser, UUID appointmentId, UUID preferredPolicyId) {
+        // Access Boundary: Enforce PATIENT role & appointment ownership
+        if (currentUser.getRole() != UserRole.PATIENT) {
+            throw new SecurityException("Access Denied: Appointment coverage analysis is available to patients only.");
+        }
+
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new IllegalArgumentException("Appointment not found: " + appointmentId));
+
+        if (!appointment.getPatient().getId().equals(currentUser.getId())) {
+            throw new SecurityException("Access Denied: You do not own this appointment.");
+        }
+
+        // Fetch patient's policies
+        List<PolicyDocument> myPolicies = policyDocumentRepository.findByOwnerUserIdOrderByCreatedAtDesc(currentUser.getId());
+        if (myPolicies.isEmpty()) {
+            return CoverageConcernResponse.builder()
+                    .applicationStatus("POLICY_NOT_AVAILABLE")
+                    .reason("Upload an insurance policy to check appointment coverage.")
+                    .build();
+        }
+
+        // Handle policy selection
+        PolicyDocument selectedPolicy;
+        if (preferredPolicyId != null) {
+            selectedPolicy = myPolicies.stream()
+                    .filter(p -> p.getId().equals(preferredPolicyId))
+                    .findFirst()
+                    .orElseThrow(() -> new SecurityException("Access Denied: You do not own the selected policy."));
+        } else if (myPolicies.size() == 1) {
+            selectedPolicy = myPolicies.get(0);
+        } else {
+            return CoverageConcernResponse.builder()
+                    .applicationStatus("SELECT_POLICY_REQUIRED")
+                    .availablePolicies(myPolicies.stream().map(PolicyDocumentResponse::fromEntity).collect(Collectors.toList()))
+                    .build();
+        }
+
+        // Check if policy is READY for analysis
+        if (selectedPolicy.getProcessingStatus() != ProcessingStatus.READY) {
+            return CoverageConcernResponse.builder()
+                    .applicationStatus("POLICY_PROCESSING")
+                    .selectedPolicyId(selectedPolicy.getId())
+                    .selectedPolicyName(selectedPolicy.getOriginalFileName())
+                    .reason("Your policy is still being analyzed. Coverage checking will be available once processing is complete.")
+                    .build();
+        }
+
+        // Cache Invalidation Check
+        Optional<AppointmentCoverageConcern> cachedOpt = appointmentCoverageConcernRepository.findByAppointmentIdAndDocumentId(appointment.getId(), selectedPolicy.getId());
+        if (cachedOpt.isPresent()) {
+            AppointmentCoverageConcern cached = cachedOpt.get();
+            boolean policyNotReprocessed = selectedPolicy.getProcessedAt() != null && cached.getAnalyzedAt().isAfter(selectedPolicy.getProcessedAt());
+            boolean appointmentReasonMatches = cached.getAppointmentReason() != null && cached.getAppointmentReason().equals(appointment.getReason());
+
+            if (policyNotReprocessed && appointmentReasonMatches) {
+                log.info("Reusing valid cached coverage concern for appointment {} and document {}", appointmentId, selectedPolicy.getId());
+                return CoverageConcernResponse.fromEntity(cached, PolicyDocumentResponse.fromEntity(selectedPolicy));
+            } else {
+                log.info("Stale coverage concern detected for appointment {}. Recalculating...", appointmentId);
+            }
+        }
+
+        // Call FastAPI AI Service
+        Map<String, Object> appointmentContext = new HashMap<>();
+        appointmentContext.put("type", "CONSULTATION");
+        appointmentContext.put("reason", appointment.getReason() != null ? appointment.getReason() : "General Consultation");
+
+        Map<String, Object> aiResult = aiServiceClient.analyzeAppointmentCoverage(selectedPolicy.getId().toString(), appointmentContext);
+
+        String assessmentStatus = String.valueOf(aiResult.getOrDefault("status", "INSUFFICIENT_EVIDENCE"));
+        String confidence = String.valueOf(aiResult.getOrDefault("confidence", "LOW"));
+        String concern = String.valueOf(aiResult.getOrDefault("concern", ""));
+        String reasonStr = String.valueOf(aiResult.getOrDefault("reason", ""));
+        String disclaimer = String.valueOf(aiResult.getOrDefault("disclaimer", "This is an AI interpretation of your uploaded policy document and does not constitute official insurance advice or guarantee of claim approval."));
+
+        String sourcesJson = null;
+        String warningsJson = null;
+        try {
+            if (aiResult.get("sources") != null) {
+                sourcesJson = objectMapper.writeValueAsString(aiResult.get("sources"));
+            }
+            if (aiResult.get("warnings") != null) {
+                warningsJson = objectMapper.writeValueAsString(aiResult.get("warnings"));
+            }
+        } catch (JsonProcessingException e) {
+            log.warn("Error serializing sources/warnings JSON", e);
+        }
+
+        // Save or Update in database
+        AppointmentCoverageConcern entity = cachedOpt.orElseGet(() -> AppointmentCoverageConcern.builder()
+                .appointment(appointment)
+                .document(selectedPolicy)
+                .build());
+
+        entity.setAppointmentReason(appointment.getReason());
+        entity.setAssessmentStatus(assessmentStatus);
+        entity.setConfidence(confidence);
+        entity.setConcern(concern);
+        entity.setReason(reasonStr);
+        entity.setSourcesJson(sourcesJson);
+        entity.setWarningsJson(warningsJson);
+        entity.setDisclaimer(disclaimer);
+        entity.setAnalyzedAt(OffsetDateTime.now());
+
+        entity = appointmentCoverageConcernRepository.save(entity);
+
+        return CoverageConcernResponse.fromEntity(entity, PolicyDocumentResponse.fromEntity(selectedPolicy));
+    }
+
+    @Transactional
     public void deletePolicy(User user, UUID policyId) {
         PolicyDocument doc = verifyOwnership(user, policyId);
         
         // Delete file
         fileStorageService.delete(doc.getStoragePath());
         
-        // Delete analysis directly (if we don't have entity cascade)
+        // Delete analysis directly
         jdbcTemplate.update("DELETE FROM policy_analysis WHERE document_id = ?", policyId);
-        
-        // Delete questions directly (since no cascade is explicitly configured in entity)
         jdbcTemplate.update("DELETE FROM policy_questions WHERE document_id = ?", policyId);
-        
-        // Delete policy chunks if any (assumed named policy_chunks based on prompt instructions)
         jdbcTemplate.update("DELETE FROM policy_chunks WHERE document_id = ?", policyId);
+        appointmentCoverageConcernRepository.deleteByDocumentId(policyId);
         
         policyDocumentRepository.delete(doc);
         log.info("Deleted policy {} for user {}", policyId, user.getId());
