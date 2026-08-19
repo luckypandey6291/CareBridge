@@ -29,6 +29,8 @@ spring:
 carebridge:
   auth:
     allow-dev-token: ${CAREBRIDGE_DEV_AUTH:true}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173}
   ai-service:
     url: ${AI_SERVICE_URL:http://localhost:8000}
     internal-secret: ${AI_SERVICE_INTERNAL_SECRET:carebridge-internal-dev-secret}

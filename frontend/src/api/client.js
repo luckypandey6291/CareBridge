@@ -1,4 +1,13 @@
-const API_BASE_URL = '/api';
+const rawBase = import.meta.env.VITE_API_URL || '';
+export const API_BASE_URL = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+
+export function getApiUrl(path) {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  if (cleanPath.startsWith('/api')) {
+    return `${API_BASE_URL}${cleanPath}`;
+  }
+  return `${API_BASE_URL}/api${cleanPath}`;
+}
 
 export async function fetchWithAuth(url, options = {}, token = null) {
   const headers = {
@@ -10,7 +19,9 @@ export async function fetchWithAuth(url, options = {}, token = null) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${url}`, {
+  const targetUrl = getApiUrl(url);
+
+  const response = await fetch(targetUrl, {
     ...options,
     headers,
   });

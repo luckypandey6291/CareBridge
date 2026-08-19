@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
 import ScrollReveal from '../components/ScrollReveal';
+import { getApiUrl } from '../api/client';
 import { 
   Activity, Stethoscope, FileText, MapPin, ShieldCheck, 
   ArrowRight, CheckCircle2, Zap, Heart, Layers, Clock, Users
@@ -23,7 +24,7 @@ export default function AboutPage() {
   const [mapError, setMapError] = useState(false);
 
   useEffect(() => {
-    fetch('/api/public/demo-locations')
+    fetch(getApiUrl('/api/public/demo-locations'))
       .then(res => res.json())
       .then(data => setLocations(data))
       .catch(err => {

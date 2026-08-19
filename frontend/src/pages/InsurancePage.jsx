@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { fetchWithAuth } from '../api/client';
+import { fetchWithAuth, getApiUrl } from '../api/client';
 import { Link } from 'react-router-dom';
 import CoverageConcernCard from '../components/CoverageConcernCard';
 import {
@@ -164,7 +164,7 @@ export default function InsurancePage() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch('/api/insurance/policies', {
+      const res = await fetch(getApiUrl('/api/insurance/policies'), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData,
