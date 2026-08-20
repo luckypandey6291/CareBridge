@@ -20,21 +20,21 @@ def extract_pdf_content(file_bytes: bytes) -> tuple[list[PageContent], int]:
         text = page.get_text()
         method = "text"
         
-        # If <50 non-whitespace chars, try OCR
-        if len("".join(text.split())) < 50:
+        # Only try OCR if text is completely empty
+        if not text or len(text.strip()) == 0:
             try:
-                pix = page.get_pixmap(dpi=300)
+                pix = page.get_pixmap(dpi=150)
                 img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                ocr_text = pytesseract.image_to_string(img)
-                if ocr_text.strip():
+                ocr_text = pytesseract.image_to_string(img, timeout=3)
+                if ocr_text and ocr_text.strip():
                     text = ocr_text
                     method = "ocr"
                 else:
                     method = "empty"
             except Exception as e:
-                logger.warning(f"OCR failed for page {i+1}: {e}")
+                logger.warning(f"OCR skipped for page {i+1}: {e}")
                 method = "empty"
         
-        pages.append(PageContent(page_number=i+1, text=text, extraction_method=method))
+        pages.append(PageContent(page_number=i+1, text=text or "", extraction_method=method))
         
     return pages, len(doc)
