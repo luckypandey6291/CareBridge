@@ -24,13 +24,18 @@ public class FirebaseConfig {
         }
 
         try {
-            String serviceAccountPath = System.getenv("FIREBASE_CONFIG_PATH");
-            InputStream serviceAccount = null;
+            String credentialsJson = System.getenv("FIREBASE_CREDENTIALS_JSON");
+            if (credentialsJson != null && !credentialsJson.trim().isEmpty()) {
+                serviceAccount = new java.io.ByteArrayInputStream(credentialsJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
 
-            if (serviceAccountPath != null && !serviceAccountPath.trim().isEmpty()) {
-                File file = new File(serviceAccountPath);
-                if (file.exists()) {
-                    serviceAccount = new FileInputStream(file);
+            if (serviceAccount == null) {
+                String serviceAccountPath = System.getenv("FIREBASE_CONFIG_PATH");
+                if (serviceAccountPath != null && !serviceAccountPath.trim().isEmpty()) {
+                    File file = new File(serviceAccountPath);
+                    if (file.exists()) {
+                        serviceAccount = new FileInputStream(file);
+                    }
                 }
             }
 
