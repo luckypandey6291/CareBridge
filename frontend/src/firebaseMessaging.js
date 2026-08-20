@@ -33,7 +33,7 @@ export const requestNotificationPermissionAndRegister = async (getIdToken) => {
       tokenOptions.serviceWorkerRegistration = registration;
     }
 
-    const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
+    const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY || 'BG2tZGwSuJ21j8zZBRyNJhXeFsTq_cN3qCoXG-5aguWysB7-mN7VElbl0NEQVQtgQ6exDZMVdaBCnP9rTSjge5g';
     if (vapidKey && vapidKey.trim() !== '') {
       tokenOptions.vapidKey = vapidKey;
     }
