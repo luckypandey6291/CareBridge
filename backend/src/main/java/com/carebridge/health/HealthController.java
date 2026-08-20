@@ -57,7 +57,11 @@ public class HealthController {
 
     private String checkAiServiceHealth() {
         try {
-            String targetUrl = aiServiceUrl + "/health";
+            String baseUrl = (aiServiceUrl != null) ? aiServiceUrl.trim() : "http://localhost:8000";
+            if (baseUrl.endsWith("/")) {
+                baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+            }
+            String targetUrl = baseUrl + "/health";
             ResponseEntity<Map> aiResponse = restTemplate.getForEntity(targetUrl, Map.class);
             if (aiResponse.getStatusCode().is2xxSuccessful() && aiResponse.getBody() != null) {
                 return "UP";
