@@ -24,6 +24,7 @@ public class FirebaseConfig {
         }
 
         try {
+            InputStream serviceAccount = null;
             String credentialsJson = System.getenv("FIREBASE_CREDENTIALS_JSON");
             if (credentialsJson != null && !credentialsJson.trim().isEmpty()) {
                 serviceAccount = new java.io.ByteArrayInputStream(credentialsJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
